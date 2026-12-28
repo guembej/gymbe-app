@@ -64,7 +64,8 @@ function yaEnElInicio() {
     ? !activo.classList.contains("oculta")
     : detalle.classList.contains("oculta") && activo.classList.contains("oculta");
 
-  return enSuSitio && window.scrollY < 4;
+  const enPrograma = typeof viendoPrograma !== "undefined" && viendoPrograma;
+  return enSuSitio && !enPrograma && window.scrollY < 4;
 }
 
 // Pulsar el logo Gymbe: ir al inicio. Antes hacia location.reload() siempre, y
@@ -80,6 +81,7 @@ document.getElementById("btn-inicio").addEventListener("click", () => {
     return;
   }
   if (typeof irAVistaRutinas === "function") irAVistaRutinas();
+  if (typeof cerrarVistaPrograma === "function" && viendoPrograma) cerrarVistaPrograma();
   irA("entrenar");
   window.scrollTo(0, 0);
 });

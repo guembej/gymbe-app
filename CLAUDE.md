@@ -30,10 +30,12 @@ js/
   temporizador.js   configuración, tramos y avisos del temporizador de series
   entidades.js      ejercicios · rutinas · entrenamientos (crear/editar/borrar)
   consultas.js      lecturas derivadas del historial (progreso, última marca)
+  programa.js       programas de varias semanas: qué toca, marcar días, cargar
   ejemplos.js       rutinas iniciales
   dialogos.js       confirmar() / avisar()
   buscador-ejercicios.js  conectarBuscadorEjercicios(): el buscador con sugerencias
   ejercicios.js · rutinas.js · entrenar.js · historial.js · progreso.js · tiempo.js
+  programa-vista.js  tarjeta «Hoy te toca» y vista del programa
   aviso-version.js  decidirActualizacion()
   ajustes.js
   app.js            navegación + service worker
@@ -383,6 +385,30 @@ si rellenas la fila ya está hecha, y nadie la tocaba nunca. El campo `hecha` qu
 quede en datos antiguos se ignora. La red de seguridad es el recuento del aviso
 al pulsar "Terminar" ("Se guardarán N series"): si hiciste 19 y pone 12, es que
 en 7 filas faltan las repeticiones.
+
+## Programas (v1.17.0+)
+Un plan de varias semanas (el primero: «Ganar músculo» de FuertaFit, 12 semanas,
+44 rutinas). Lógica en `js/programa.js`, pantalla en `js/programa-vista.js`.
+- `DATOS.programa = { id, nombre, fuente, semanas: [{ semana, nivel, dias: [{ dia, routineId|null, nota }] }], hechos: { "semana-día": fecha } }`.
+  Solo hay **un** programa a la vez; cargar otro sustituye al anterior y a sus rutinas.
+- **Qué toca = el primer día sin hacer, en orden.** No se mira el calendario: si
+  te saltas un día, el plan no se descuadra. Desde la vista del programa se puede
+  marcar/desmarcar cualquier día (para ponerse al día o deshacer).
+- Las rutinas del programa llevan `programaId` y no se mezclan con las tuyas:
+  van en un **apartado plegable** de la lista de Rutinas con el nombre de la
+  categoría (`categoriaDelPrograma()`: «FuertaFit»), en el orden del calendario
+  y con las hechas marcadas. Plegado por defecto: son 44. Se pueden
+  editar como cualquier otra (para poner pesos y descansos, que el plan no trae:
+  se cargan con 90 s).
+- Al terminar un entreno se marca el día si se empezó desde el programa
+  (`sesionActiva.programaDia`) **o** si es justo la rutina que tocaba aunque se
+  empezara desde su detalle. Cualquier otra rutina no toca el programa.
+- Se carga desde Ajustes › Programa con el `programa.json` que genera
+  `~/Documents/Deporte/FuertaFit/ganar-musculo/construir.py`. Los ejercicios se
+  emparejan por nombre (sin mayúsculas ni tildes) con los que ya tengas.
+  **El plan de FuertaFit no va en el repositorio** (es de pago): vive en ese archivo.
+- El programa entra en la copia de seguridad (`CLAVES_EXPORTABLES`); las copias
+  antiguas sin programa se siguen importando.
 
 ## Cómo probar
 - App: `node server.js` y abrir http://localhost:5173

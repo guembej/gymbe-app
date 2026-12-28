@@ -97,14 +97,19 @@ document
   .addEventListener("click", () => abrirFormRutina(null));
 
 function pintarRutinas() {
-  const rutinas = listarRutinas();
+  // Las rutinas de un programa no van en la lista (son 44): se llega a ellas
+  // desde «Hoy te toca» o desde la vista del programa.
+  const rutinas = listarRutinas().filter((r) => !r.programaId);
   listaRutinasEl.innerHTML = "";
+  if (typeof pintarVistaPrograma === "function") pintarVistaPrograma();
 
-  if (rutinas.length === 0) {
-    listaRutinasEl.innerHTML =
-      '<li class="vacio">Aún no has creado ninguna rutina.</li>';
+  const hayPrograma = typeof programaActivo === "function" && !!programaActivo();
+  if (rutinas.length === 0 && !hayPrograma) {
+    listaRutinasEl.innerHTML = '<li class="vacio">Aún no has creado ninguna rutina.</li>';
     return;
   }
+
+  pintarApartadoPrograma();
 
   rutinas.forEach((rutina) => {
     const numEjercicios = rutina.items.length;
@@ -126,6 +131,48 @@ function pintarRutinas() {
     li.querySelector(".chevron").addEventListener("click", () => abrirDetalle(rutina.id));
     listaRutinasEl.appendChild(li);
   });
+}
+
+// Apartado plegable con las rutinas del programa («FuertaFit»), en el orden
+// del calendario. Plegado por defecto: son 44 y taparían las tuyas.
+let _apartadoProgramaAbierto = false;
+
+function pintarApartadoPrograma() {
+  if (typeof rutinasDelPrograma !== "function" || !programaActivo()) return;
+  const lista = rutinasDelPrograma();
+  const hechas = lista.filter((x) => x.hecho).length;
+
+  const li = document.createElement("li");
+  li.className = "apartado-programa";
+  li.innerHTML = `
+    <details ${_apartadoProgramaAbierto ? "open" : ""}>
+      <summary class="tarjeta apartado-programa-cab">
+        <div class="tarjeta-cuerpo">
+          <span class="tarjeta-titulo">${escaparHtml(categoriaDelPrograma())}</span>
+          <span class="tarjeta-nota">${escaparHtml(programaActivo().nombre)} · ${lista.length} rutinas · ${hechas} ${hechas === 1 ? "hecha" : "hechas"}</span>
+        </div>
+        <span class="chevron apartado-chevron">›</span>
+      </summary>
+      <ul class="lista apartado-programa-lista">${lista.map((x) => `
+        <li class="tarjeta tarjeta-pulsable${x.hecho ? " rutina-hecha" : ""}" data-rutina="${x.rutina.id}">
+          <div class="tarjeta-cuerpo">
+            <div class="tarjeta-encabezado">
+              <span class="tarjeta-titulo">${escaparHtml(x.rutina.nombre)}</span>
+              ${htmlEtiquetaDivision(x.rutina.division)}
+            </div>
+            <span class="tarjeta-nota">Semana ${x.semana} · Día ${x.dia} · ${x.rutina.items.length} ejercicios${x.hecho ? " · ✓ hecha" : ""}</span>
+          </div>
+          <div class="tarjeta-acciones"><span class="chevron">›</span></div>
+        </li>`).join("")}
+      </ul>
+    </details>`;
+  const det = li.querySelector("details");
+  det.addEventListener("toggle", () => { _apartadoProgramaAbierto = det.open; });
+  li.querySelector(".apartado-programa-lista").addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-rutina]");
+    if (t) abrirDetalle(t.dataset.rutina);
+  });
+  listaRutinasEl.appendChild(li);
 }
 
 // ==========================================================

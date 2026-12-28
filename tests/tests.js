@@ -1271,3 +1271,175 @@ prueba("styles.css: el atributo 'hidden' oculta DE VERDAD la barra de aviso", ()
   style.remove();
   igual(display, "none", "con el atributo 'hidden', display debe ser 'none'");
 });
+
+// ---- Programas (v1.17.0) ----
+
+// Un programa de mentira con 2 semanas: entreno, descanso, entreno
+function _archivoPrograma() {
+  return JSON.stringify({
+    programa: { nombre: "Plan prueba", fuente: "test" },
+    semanas: [
+      { semana: 1, dias: [{ dia: 1, rutina: "A" }, { dia: 2, rutina: null, nota: "Descanso" }, { dia: 3, rutina: "B" }] },
+      { semana: 2, nivel: 1, dias: [{ dia: 1, rutina: "C" }] },
+    ],
+    rutinas: [
+      { id: "A", nombre: "Pierna 1", division: "Pierna", ejercicios: [
+        { ejercicio: "Sentadilla con barra", series: 3, reps: "10-12" },
+        { ejercicio: "Curl isquio tumbado", series: 4, reps: "18-25" },
+      ] },
+      { id: "B", nombre: "Torso 1", division: "Torso", ejercicios: [
+        { ejercicio: "Pec deck", series: 4, reps: "10-12" },
+      ] },
+      { id: "C", nombre: "Pierna 2", division: "Pierna", ejercicios: [
+        { ejercicio: "sentadilla CON barra", series: 3, reps: "10-12", nota: "lento" },
+      ] },
+    ],
+    ejercicios: [
+      { nombre: "Sentadilla con barra", grupo: "Pierna" },
+      { nombre: "Curl isquio tumbado", grupo: "Pierna" },
+      { nombre: "Pec deck", grupo: "Pecho" },
+    ],
+  });
+}
+
+prueba("importarPrograma crea las rutinas, los ejercicios y el calendario", () => {
+  const r = importarPrograma(_archivoPrograma());
+  igual(r.ok, true);
+  igual(r.rutinas, 3);
+  igual(r.ejerciciosNuevos, 3, "«sentadilla CON barra» es el mismo ejercicio");
+  igual(DATOS.rutinas.length, 3);
+  igual(obtenerEjercicio(DATOS.rutinas[2].items[0].exerciseId).nombre, "Sentadilla con barra");
+  igual(obtenerEjercicio(DATOS.rutinas[1].items[0].exerciseId).grupo, "Pecho");
+  igual(DATOS.rutinas[0].division, "Pierna");
+  igual(DATOS.rutinas[0].items[1].reps, "18-25");
+  igual(DATOS.rutinas[0].items[0].descansoSeg, 90, "el plan no trae descansos: 90 s");
+  igual(DATOS.rutinas[2].items[0].nota, "lento");
+  esVerdad(DATOS.rutinas.every((x) => x.programaId === DATOS.programa.id));
+  igual(diasDelPrograma().length, 4);
+  igual(DATOS.programa.semanas[1].nivel, 1);
+});
+
+prueba("importarPrograma reutiliza los ejercicios que ya tienes (sin mirar tildes)", () => {
+  const mio = crearEjercicio({ nombre: "Pec Deck", grupo: "Pecho" });
+  const r = importarPrograma(_archivoPrograma());
+  igual(r.ejerciciosNuevos, 2);
+  igual(DATOS.rutinas.find((x) => x.nombre === "Torso 1").items[0].exerciseId, mio.id);
+});
+
+prueba("importarPrograma rechaza archivos que no son un programa sin tocar nada", () => {
+  igual(importarPrograma("{{{").ok, false);
+  igual(importarPrograma(JSON.stringify({ ejercicios: [], rutinas: [], sesiones: [] })).ok, false);
+  const roto = JSON.parse(_archivoPrograma());
+  roto.semanas[0].dias[0].rutina = "NO-EXISTE";
+  igual(importarPrograma(JSON.stringify(roto)).ok, false);
+  igual(DATOS.rutinas.length, 0);
+  igual(DATOS.programa, null);
+});
+
+prueba("cargar otro programa sustituye al anterior y a sus rutinas, no a las tuyas", () => {
+  crearRutina({ nombre: "Mi rutina" });
+  importarPrograma(_archivoPrograma());
+  const primero = DATOS.programa.id;
+  importarPrograma(_archivoPrograma());
+  esVerdad(DATOS.programa.id !== primero);
+  igual(DATOS.rutinas.length, 4, "3 del programa nuevo + la tuya");
+  esVerdad(DATOS.rutinas.some((x) => x.nombre === "Mi rutina"));
+});
+
+prueba("lo que toca es el primer día sin hacer, en orden", () => {
+  importarPrograma(_archivoPrograma());
+  let s = siguienteDiaPrograma();
+  igual([s.semana, s.dia], [1, 1]);
+  marcarDiaPrograma(1, 1);
+  s = siguienteDiaPrograma();
+  igual([s.semana, s.dia, s.routineId], [1, 2, null], "toca descanso");
+  marcarDiaPrograma(1, 2);
+  marcarDiaPrograma(1, 3);
+  igual([siguienteDiaPrograma().semana, siguienteDiaPrograma().dia], [2, 1]);
+  desmarcarDiaPrograma(1, 2);
+  igual(siguienteDiaPrograma().dia, 2, "desmarcar vuelve atrás");
+});
+
+prueba("con todo hecho no toca nada, y reiniciar vuelve a la semana 1", () => {
+  importarPrograma(_archivoPrograma());
+  diasDelPrograma().forEach((d) => marcarDiaPrograma(d.semana, d.dia));
+  igual(siguienteDiaPrograma(), null);
+  igual(avanceDelPrograma(), { hechos: 4, total: 4, entrenosHechos: 3, entrenosTotal: 3 });
+  reiniciarPrograma();
+  igual(siguienteDiaPrograma().clave, "1-1");
+});
+
+prueba("terminar el entreno empezado desde el programa marca ese día", () => {
+  importarPrograma(_archivoPrograma());
+  const dia = siguienteDiaPrograma();
+  empezarSesion(dia.routineId, { programaDia: dia.clave });
+  DATOS.sesionActiva.ejercicios[0].filas[0].repsReal = "10";
+  const sesion = terminarSesion();
+  igual(sesion.programaDia, "1-1");
+  esVerdad(diaHecho(1, 1));
+  igual(siguienteDiaPrograma().clave, "1-2");
+});
+
+prueba("la rutina que toca cuenta aunque la empieces desde la lista", () => {
+  importarPrograma(_archivoPrograma());
+  const toca = siguienteDiaPrograma();
+  empezarSesion(toca.routineId);
+  terminarSesion();
+  esVerdad(diaHecho(1, 1));
+});
+
+prueba("otra rutina cualquiera no marca días del programa", () => {
+  importarPrograma(_archivoPrograma());
+  const mia = crearRutina({ nombre: "Brazos" });
+  añadirItemRutina(mia.id, { exerciseId: DATOS.ejercicios[0].id, series: 2, reps: "10" });
+  empezarSesion(mia.id);
+  const sesion = terminarSesion();
+  igual(sesion.programaDia, undefined);
+  igual(avanceDelPrograma().hechos, 0);
+});
+
+prueba("quitar el programa borra sus rutinas pero no el historial", () => {
+  importarPrograma(_archivoPrograma());
+  const dia = siguienteDiaPrograma();
+  empezarSesion(dia.routineId, { programaDia: dia.clave });
+  terminarSesion();
+  quitarPrograma();
+  igual(DATOS.programa, null);
+  igual(DATOS.rutinas.length, 0);
+  igual(DATOS.sesiones.length, 1);
+  igual(DATOS.sesiones[0].routineNombre, "Pierna 1");
+});
+
+prueba("el programa viaja en la copia de seguridad", () => {
+  importarPrograma(_archivoPrograma());
+  marcarDiaPrograma(1, 1);
+  const copia = exportarDatos();
+  _reiniciarDatos();
+  igual(importarDatos(copia).ok, true);
+  esVerdad(diaHecho(1, 1));
+  igual(siguienteDiaPrograma().clave, "1-2");
+});
+
+prueba("una copia antigua sin programa se sigue importando", () => {
+  const copia = JSON.stringify({ ejercicios: [], rutinas: [], sesiones: [] });
+  igual(importarDatos(copia).ok, true);
+  igual(DATOS.programa, null);
+});
+
+prueba("el apartado del programa se llama como la fuente si no trae categoría", () => {
+  importarPrograma(_archivoPrograma());
+  DATOS.programa.fuente = "FuertaFit · archivo.pptx";
+  igual(categoriaDelPrograma(), "FuertaFit");
+  DATOS.programa.categoria = "Mi plan";
+  igual(categoriaDelPrograma(), "Mi plan");
+  DATOS.programa.categoria = ""; DATOS.programa.fuente = "";
+  igual(categoriaDelPrograma(), "Plan prueba");
+});
+
+prueba("rutinasDelPrograma va en el orden del calendario y dice cuáles están hechas", () => {
+  importarPrograma(_archivoPrograma());
+  marcarDiaPrograma(1, 1);
+  const l = rutinasDelPrograma();
+  igual(l.map((x) => x.rutina.nombre), ["Pierna 1", "Torso 1", "Pierna 2"]);
+  igual(l.map((x) => [x.semana, x.dia, x.hecho]), [[1, 1, true], [1, 3, false], [2, 1, false]]);
+});

@@ -1113,3 +1113,70 @@ body:has(.barra-entreno:not(.oculta)) #contenido {
 
 /* ---- Ajustes ---- */
 .btn-peligro { color: var(--peligro); border-color: var(--peligro-borde); }
+
+/* ---- Programa (v1.17.0) ---- */
+.programa-hoy {
+  background: var(--fondo-2);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  box-shadow: var(--sombra-1);
+  padding: var(--e-3) var(--e-4) var(--e-4);
+  margin-bottom: var(--e-4);
+}
+.programa-hoy-cab {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2);
+  width: 100%; background: none; border: 0; padding: var(--e-1) 0; color: var(--texto);
+  font: inherit; cursor: pointer; text-align: left;
+}
+.programa-hoy-titulo { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); }
+.programa-hoy-enlace { font-size: var(--t-s); color: var(--acento-texto); font-weight: 600; white-space: nowrap; }
+.programa-hoy-cuerpo { display: flex; flex-direction: column; gap: 3px; margin-top: var(--e-3); }
+.programa-hoy-que { font-size: var(--t-xl); font-weight: 700; line-height: 1.2; }
+.programa-hoy-botones { display: flex; gap: var(--e-2); margin-top: var(--e-3); }
+.programa-hoy-botones > * { flex: 1; }
+
+.programa-barra { height: 6px; border-radius: var(--r-full); background: var(--borde); overflow: hidden; margin-top: var(--e-2); }
+.programa-barra > div { height: 100%; background: var(--acento); border-radius: inherit; transition: width var(--transicion); }
+.programa-ayuda { margin: var(--e-3) 0; }
+
+.programa-semana {
+  background: var(--fondo-2); border: 1px solid var(--borde); border-radius: var(--r-m);
+  padding: var(--e-3) var(--e-2); margin-bottom: var(--e-2);
+}
+.programa-semana-cab { display: flex; justify-content: space-between; padding: 0 var(--e-1) var(--e-2); font-size: var(--t-s); font-weight: 600; }
+.programa-nivel { color: var(--acento-texto); font-size: var(--t-xs); }
+.programa-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--e-1); }
+.programa-dia {
+  --c: var(--texto-suave);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 48px; padding: var(--e-1) 0; border: 0; border-radius: var(--r-s);
+  background: var(--fondo); color: var(--texto-suave); font: inherit; cursor: pointer;
+}
+.programa-dia small { font-size: var(--t-xs); }
+.programa-dia b { font-size: var(--t-s); }
+.programa-dia.es-entreno { color: var(--texto); box-shadow: inset 3px 0 0 var(--c); }
+.programa-dia.hecho { background: color-mix(in srgb, var(--c) 22%, var(--fondo)); }
+.programa-dia.es-descanso.hecho { background: color-mix(in srgb, var(--texto-suave) 18%, var(--fondo)); }
+.programa-dia.hoy { outline: 2px solid var(--acento-texto); outline-offset: -2px; }
+.programa-dia[data-division="Full Body"] { --c: #a78bfa; }
+.programa-dia[data-division="Torso"]     { --c: #fbbf24; }
+.programa-dia[data-division="Pierna"]    { --c: #4ade80; }
+:root[data-tema="claro"] .programa-dia[data-division="Full Body"] { --c: #7c3aed; }
+:root[data-tema="claro"] .programa-dia[data-division="Torso"]     { --c: #b45309; }
+:root[data-tema="claro"] .programa-dia[data-division="Pierna"]    { --c: #15803d; }
+.programa-acciones { display: flex; gap: var(--e-2); margin: var(--e-4) 0; }
+.programa-acciones > * { flex: 1; }
+
+.dia-titulo { font-size: var(--t-l); margin-bottom: var(--e-2); }
+.dia-texto { margin-bottom: var(--e-4); }
+.dia-botones { display: flex; flex-direction: column; gap: var(--e-2); }
+
+/* Apartado plegable de las rutinas del programa («FuertaFit») */
+.apartado-programa { list-style: none; }
+.apartado-programa summary { list-style: none; cursor: pointer; }
+.apartado-programa summary::-webkit-details-marker { display: none; }
+.apartado-programa-cab { border-left: 3px solid var(--acento); }
+.apartado-chevron { transition: transform var(--transicion); font-size: var(--t-l); color: var(--texto-suave); }
+.apartado-programa details[open] .apartado-chevron { transform: rotate(90deg); }
+.apartado-programa-lista { margin: var(--e-2) 0 var(--e-2) var(--e-3); }
+.rutina-hecha .tarjeta-titulo { color: var(--texto-suave); }

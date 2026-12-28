@@ -51,6 +51,7 @@ function datosVacios() {
     rutinas: [],
     sesiones: [],       // entrenamientos ya terminados
     sesionActiva: null, // entrenamiento en curso (o null si no hay ninguno)
+    programa: null,     // plan de varias semanas en marcha (ver programa.js)
     prefs: {
       tema: "sistema",         // "sistema" | "claro" | "oscuro"
       cronDecimas: false,      // cronómetro con décimas de segundo
@@ -186,7 +187,7 @@ function aplicarTema() {
 
 // ---- Exportar / importar copia ----
 
-const CLAVES_EXPORTABLES = ["ejercicios", "rutinas", "sesiones", "prefs", "temporizador"];
+const CLAVES_EXPORTABLES = ["ejercicios", "rutinas", "sesiones", "programa", "prefs", "temporizador"];
 
 // Devuelve el texto JSON de la copia (todo menos lo interno y el entreno en curso)
 function exportarDatos() {
@@ -207,6 +208,11 @@ function _revisarFormaDeCopia(obj) {
   }
   if (!obj.sesiones.every((s) => s && esTexto(s.id) && esTexto(s.fecha) && Array.isArray(s.sets))) {
     return "La copia tiene entrenamientos con un formato que no reconozco.";
+  }
+  // El programa es opcional (las copias anteriores a la v1.17 no lo llevan)
+  const p = obj.programa;
+  if (p != null && !(esTexto(p.id) && Array.isArray(p.semanas) && p.hechos && typeof p.hechos === "object")) {
+    return "La copia tiene un programa con un formato que no reconozco.";
   }
   return null;
 }

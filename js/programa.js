@@ -8,9 +8,11 @@
 //    hechos: { "3-2": "2027-01-14T18:00:00.000Z", ... }  // clave "semana-día"
 //  }
 //
-//  Qué te toca hoy = el PRIMER día que no está hecho, en orden. No se mira el
-//  calendario: si te saltas un día por lo que sea, el plan no se descuadra,
-//  simplemente sigue donde lo dejaste.
+//  Qué te toca = el PRIMER ENTRENO que no está hecho, en orden («en rueda»).
+//  No se mira el calendario: si haces dos seguidos, o te vas dos semanas de
+//  viaje, sigues donde lo dejaste. Los días de descanso del plan son solo una
+//  guía (se ven en «Ver programa») y no hay que marcarlos: descansas cuando
+//  quieras.
 // ==========================================================
 
 // Clave de un día dentro de "hechos"
@@ -65,11 +67,12 @@ function diaHecho(semana, dia) {
   return !!(p && p.hechos[claveDia(semana, dia)]);
 }
 
-// El día que toca ahora (el primero sin hacer), o null si ya está todo hecho
+// El entreno que toca ahora (el primero sin hacer, saltando descansos),
+// o null si ya están todos hechos
 function siguienteDiaPrograma() {
   const p = programaActivo();
   if (!p) return null;
-  return diasDelPrograma(p).find((d) => !p.hechos[d.clave]) || null;
+  return diasDelPrograma(p).find((d) => d.routineId && !p.hechos[d.clave]) || null;
 }
 
 // Cuánto llevas: { hechos, total, entrenosHechos, entrenosTotal }

@@ -1346,25 +1346,36 @@ prueba("cargar otro programa sustituye al anterior y a sus rutinas, no a las tuy
   esVerdad(DATOS.rutinas.some((x) => x.nombre === "Mi rutina"));
 });
 
-prueba("lo que toca es el primer día sin hacer, en orden", () => {
+prueba("en rueda: lo que toca es el primer ENTRENO sin hacer, saltando descansos", () => {
   importarPrograma(_archivoPrograma());
   let s = siguienteDiaPrograma();
   igual([s.semana, s.dia], [1, 1]);
   marcarDiaPrograma(1, 1);
   s = siguienteDiaPrograma();
-  igual([s.semana, s.dia, s.routineId], [1, 2, null], "toca descanso");
-  marcarDiaPrograma(1, 2);
+  igual([s.semana, s.dia], [1, 3], "el descanso del día 2 no hay que marcarlo");
+  esVerdad(!!s.routineId);
   marcarDiaPrograma(1, 3);
   igual([siguienteDiaPrograma().semana, siguienteDiaPrograma().dia], [2, 1]);
-  desmarcarDiaPrograma(1, 2);
-  igual(siguienteDiaPrograma().dia, 2, "desmarcar vuelve atrás");
+  desmarcarDiaPrograma(1, 3);
+  igual(siguienteDiaPrograma().clave, "1-3", "desmarcar vuelve atrás");
 });
 
-prueba("con todo hecho no toca nada, y reiniciar vuelve a la semana 1", () => {
+prueba("en rueda: terminar dos entrenos seguidos avanza dos, sin fechas de por medio", () => {
   importarPrograma(_archivoPrograma());
-  diasDelPrograma().forEach((d) => marcarDiaPrograma(d.semana, d.dia));
-  igual(siguienteDiaPrograma(), null);
-  igual(avanceDelPrograma(), { hechos: 4, total: 4, entrenosHechos: 3, entrenosTotal: 3 });
+  [0, 1].forEach(() => {
+    const d = siguienteDiaPrograma();
+    empezarSesion(d.routineId, { programaDia: d.clave });
+    terminarSesion();
+  });
+  igual(siguienteDiaPrograma().clave, "2-1");
+  igual(avanceDelPrograma().entrenosHechos, 2);
+});
+
+prueba("con todos los entrenos hechos no toca nada, y reiniciar vuelve a la semana 1", () => {
+  importarPrograma(_archivoPrograma());
+  diasDelPrograma().filter((d) => d.routineId).forEach((d) => marcarDiaPrograma(d.semana, d.dia));
+  igual(siguienteDiaPrograma(), null, "los descansos sin marcar no cuentan");
+  igual(avanceDelPrograma(), { hechos: 3, total: 4, entrenosHechos: 3, entrenosTotal: 3 });
   reiniciarPrograma();
   igual(siguienteDiaPrograma().clave, "1-1");
 });
@@ -1377,7 +1388,7 @@ prueba("terminar el entreno empezado desde el programa marca ese día", () => {
   const sesion = terminarSesion();
   igual(sesion.programaDia, "1-1");
   esVerdad(diaHecho(1, 1));
-  igual(siguienteDiaPrograma().clave, "1-2");
+  igual(siguienteDiaPrograma().clave, "1-3");
 });
 
 prueba("la rutina que toca cuenta aunque la empieces desde la lista", () => {
@@ -1417,7 +1428,7 @@ prueba("el programa viaja en la copia de seguridad", () => {
   _reiniciarDatos();
   igual(importarDatos(copia).ok, true);
   esVerdad(diaHecho(1, 1));
-  igual(siguienteDiaPrograma().clave, "1-2");
+  igual(siguienteDiaPrograma().clave, "1-3");
 });
 
 prueba("una copia antigua sin programa se sigue importando", () => {

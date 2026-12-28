@@ -391,9 +391,15 @@ Un plan de varias semanas (el primero: «Ganar músculo» de FuertaFit, 12 seman
 44 rutinas). Lógica en `js/programa.js`, pantalla en `js/programa-vista.js`.
 - `DATOS.programa = { id, nombre, fuente, semanas: [{ semana, nivel, dias: [{ dia, routineId|null, nota }] }], hechos: { "semana-día": fecha } }`.
   Solo hay **un** programa a la vez; cargar otro sustituye al anterior y a sus rutinas.
-- **Qué toca = el primer día sin hacer, en orden.** No se mira el calendario: si
-  te saltas un día, el plan no se descuadra. Desde la vista del programa se puede
-  marcar/desmarcar cualquier día (para ponerse al día o deshacer).
+- **Va en rueda (v1.18.0+): qué toca = el primer ENTRENO sin hacer, en orden.**
+  No se mira el calendario: si haces dos seguidos o te vas de viaje, sigues
+  donde lo dejaste. **Los descansos del plan no se marcan ni bloquean**: salen en
+  «Ver programa» como guía (no pulsables). Decisión de Javier: quiere que al
+  terminar un entreno salga el siguiente sin pasos de por medio.
+- Al terminar un entreno que contaba para el programa, el aviso dice
+  «Lo siguiente: …» con **Empezar / Más tarde**.
+- Desde la vista del programa se puede marcar/desmarcar cualquier entreno
+  (para ponerse al día o deshacer).
 - Las rutinas del programa llevan `programaId` y no se mezclan con las tuyas:
   van en un **apartado plegable** de la lista de Rutinas con el nombre de la
   categoría (`categoriaDelPrograma()`: «FuertaFit»), en el orden del calendario

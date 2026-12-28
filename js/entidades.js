@@ -155,7 +155,8 @@ function sesionActiva() {
 
 // Crea la sesión en curso a partir de una rutina, con las casillas prellenadas
 // con el objetivo de cada ejercicio.
-function empezarSesion(routineId) {
+// programaDia: clave "semana-día" si se empieza desde «Hoy te toca» del programa.
+function empezarSesion(routineId, { programaDia = null } = {}) {
   const rutina = obtenerRutina(routineId);
   if (!rutina) return null;
 
@@ -164,6 +165,7 @@ function empezarSesion(routineId) {
     routineNombre: rutina.nombre, // copia, por si luego se edita/borra la rutina
     division: rutina.division,
     inicio: new Date().toISOString(),
+    ...(programaDia ? { programaDia } : {}),
     ejercicios: rutina.items.map((item) => {
       const ej = obtenerEjercicio(item.exerciseId);
       // Las filas empiezan en blanco; el objetivo se muestra como referencia.
@@ -338,6 +340,11 @@ function terminarSesion() {
     fecha: new Date().toISOString(),
     sets,
   };
+  // Si el entreno es el día que tocaba del programa, ese día queda hecho
+  if (typeof marcarEntrenoEnPrograma === "function") {
+    const dia = marcarEntrenoEnPrograma(s, sesion.fecha);
+    if (dia) sesion.programaDia = dia;
+  }
 
   DATOS.sesiones.push(sesion);
   DATOS.sesionActiva = null;

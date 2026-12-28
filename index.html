@@ -188,8 +188,31 @@
       <div class="vista" data-vista="mis-rutinas">
         <!-- Lista de rutinas -->
         <div id="rutinas-lista-panel">
-          <button id="btn-nueva-rutina" class="boton-primario ancho-completo">+ Nueva rutina</button>
-          <ul id="lista-rutinas" class="lista"></ul>
+          <!-- «Hoy te toca»: solo si hay un programa cargado (programa-vista.js) -->
+          <div id="programa-hoy" class="programa-hoy" hidden></div>
+
+          <div id="rutinas-normal">
+            <button id="btn-nueva-rutina" class="boton-primario ancho-completo">+ Nueva rutina</button>
+            <ul id="lista-rutinas" class="lista"></ul>
+          </div>
+
+          <!-- El programa entero: semanas y días -->
+          <div id="programa-vista" hidden>
+            <button id="btn-volver-de-programa" class="boton-enlace">&larr; Rutinas</button>
+            <div class="detalle-cabecera">
+              <div class="detalle-titulo">
+                <h2 id="programa-nombre"></h2>
+                <span id="programa-avance" class="tarjeta-nota"></span>
+              </div>
+            </div>
+            <div class="programa-barra"><div id="programa-barra-relleno"></div></div>
+            <p class="tarjeta-nota programa-ayuda">Toca un día para ver su rutina o marcarlo como hecho.</p>
+            <div id="programa-semanas"></div>
+            <div class="programa-acciones">
+              <button id="btn-reiniciar-programa" class="boton-secundario">Empezar de nuevo</button>
+              <button id="btn-quitar-programa" class="boton-secundario">Quitar programa</button>
+            </div>
+          </div>
         </div>
 
         <!-- Detalle de una rutina: ver ejercicios + Empezar; o editar -->
@@ -462,6 +485,20 @@
         <input type="file" id="input-importar" accept=".json,application/json" hidden />
       </div>
 
+      <div class="aj-bloque">
+        <p class="aj-titulo">Programa</p>
+        <p class="aj-nota">
+          Un plan de varias semanas (p. ej. <i>Ganar músculo</i>) en un archivo <code>.json</code>.
+          Crea sus rutinas y te dice cada día qué te toca. Si ya tienes uno, lo sustituye.
+        </p>
+        <div class="aj-acciones">
+          <button id="btn-cargar-programa" class="boton-secundario">
+            <svg class="ico ico-linea" aria-hidden="true"><use href="#ico-importar" /></svg> Cargar programa
+          </button>
+        </div>
+        <input type="file" id="input-programa" accept=".json,application/json" hidden />
+      </div>
+
       <!-- Separado de Exportar/Importar a proposito: no basta con que sea rojo. -->
       <div class="aj-bloque">
         <p class="aj-titulo">Zona de peligro</p>
@@ -518,6 +555,18 @@
     <div class="form-acciones">
       <button type="button" id="dialogo-mensaje-cancelar" class="boton-secundario">Cancelar</button>
       <button type="button" id="dialogo-mensaje-aceptar" class="boton-primario">Aceptar</button>
+    </div>
+  </dialog>
+
+  <!-- Un día del programa: ver la rutina / marcar o desmarcar -->
+  <dialog id="dialogo-dia" class="dialogo">
+    <h2 id="dia-titulo" class="dia-titulo"></h2>
+    <p id="dia-texto" class="tarjeta-nota dia-texto"></p>
+    <div class="dia-botones">
+      <button type="button" id="dia-ver" class="boton-secundario">Ver rutina</button>
+      <button type="button" id="dia-empezar" class="boton-primario">Empezar</button>
+      <button type="button" id="dia-marcar" class="boton-secundario">Marcar como hecho</button>
+      <button type="button" id="dia-cerrar" class="boton-enlace">Cerrar</button>
     </div>
   </dialog>
 
@@ -674,12 +723,14 @@
   <script src="js/temporizador.js"></script>
   <script src="js/entidades.js"></script>
   <script src="js/consultas.js"></script>
+  <script src="js/programa.js"></script>
   <script src="js/buscador-ejercicios.js"></script>
   <script src="js/ejemplos.js"></script>
   <script src="js/dialogos.js"></script>
   <script src="js/ejercicios.js"></script>
   <script src="js/rutinas.js"></script>
   <script src="js/entrenar.js"></script>
+  <script src="js/programa-vista.js"></script>
   <script src="js/historial.js"></script>
   <script src="js/progreso.js"></script>
   <script src="js/tiempo.js"></script>

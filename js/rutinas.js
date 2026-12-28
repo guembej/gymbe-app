@@ -97,12 +97,17 @@ document
   .addEventListener("click", () => abrirFormRutina(null));
 
 function pintarRutinas() {
-  const rutinas = listarRutinas();
+  // Las rutinas de un programa no van en la lista (son 44): se llega a ellas
+  // desde «Hoy te toca» o desde la vista del programa.
+  const rutinas = listarRutinas().filter((r) => !r.programaId);
   listaRutinasEl.innerHTML = "";
+  if (typeof pintarVistaPrograma === "function") pintarVistaPrograma();
 
   if (rutinas.length === 0) {
     listaRutinasEl.innerHTML =
-      '<li class="vacio">Aún no has creado ninguna rutina.</li>';
+      (typeof programaActivo === "function" && programaActivo()
+        ? '<li class="vacio">Las rutinas del programa están en «Ver programa». Aquí salen las que crees tú.</li>'
+        : '<li class="vacio">Aún no has creado ninguna rutina.</li>');
     return;
   }
 

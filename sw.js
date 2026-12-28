@@ -8,7 +8,7 @@
 //
 // IMPORTANTE: subir la versión en cada publicación (y ponerla igual en js/version.js).
 
-const CACHE = "gymbe-v1.18.0";
+const CACHE = "gymbe-v1.18.1";
 
 const ARCHIVOS = [
   ".",

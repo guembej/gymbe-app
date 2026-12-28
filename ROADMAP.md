@@ -137,6 +137,7 @@ App personal para registrar y seguir mi progreso en el gimnasio.
 - [x] Fase 8 — PWA y pulido
 - [x] Fase 9 — Rutinas pregrabadas y uso real
 - [x] Fase 10 — Programas de varias semanas («Hoy te toca»), v1.17.0
+  - v1.18.0: en rueda, sin descansos que marcar; aviso «Lo siguiente» al terminar
 
 Versión 1.5.0 (2026-09-11): cierre del PLAN-MEJORAS.md (fase B y remates).
 - B2: índice de sets por ejercicio en consultas.js. mejorSerieUltimoDia pasa de

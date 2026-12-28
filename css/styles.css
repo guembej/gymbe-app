@@ -521,6 +521,7 @@ body.reordenando { cursor: grabbing; }
 .campo .conmutador { margin-bottom: 0; }
 
 .dialogo-mensaje-texto {
+  white-space: pre-line;
   font-size: var(--t-m);
   line-height: 1.5;
   color: var(--texto);
@@ -1156,7 +1157,7 @@ body:has(.barra-entreno:not(.oculta)) #contenido {
 .programa-dia b { font-size: var(--t-s); }
 .programa-dia.es-entreno { color: var(--texto); box-shadow: inset 3px 0 0 var(--c); }
 .programa-dia.hecho { background: color-mix(in srgb, var(--c) 22%, var(--fondo)); }
-.programa-dia.es-descanso.hecho { background: color-mix(in srgb, var(--texto-suave) 18%, var(--fondo)); }
+.programa-dia.es-descanso { cursor: default; opacity: 0.6; }
 .programa-dia.hoy { outline: 2px solid var(--acento-texto); outline-offset: -2px; }
 .programa-dia[data-division="Full Body"] { --c: #a78bfa; }
 .programa-dia[data-division="Torso"]     { --c: #fbbf24; }

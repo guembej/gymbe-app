@@ -38,7 +38,7 @@ function pintarProgramaHoy() {
 
   const toca = siguienteDiaPrograma();
   const av = avanceDelPrograma();
-  const porc = av.total ? Math.round((av.hechos / av.total) * 100) : 0;
+  const porc = av.entrenosTotal ? Math.round((av.entrenosHechos / av.entrenosTotal) * 100) : 0;
   const totalSemanas = p.semanas.length;
 
   let cuerpo;
@@ -48,14 +48,6 @@ function pintarProgramaHoy() {
       <span class="tarjeta-nota">${av.entrenosHechos} entrenos en ${totalSemanas} semanas.</span>
       <div class="programa-hoy-botones">
         <button class="boton-primario" data-accion="reiniciar">Empezar de nuevo</button>
-      </div>`;
-  } else if (!toca.routineId) {
-    cuerpo = `
-      <span class="tarjeta-nota">Semana ${toca.semana} de ${totalSemanas} · Día ${toca.dia}</span>
-      <span class="programa-hoy-que">Descanso</span>
-      <span class="tarjeta-nota">${escaparHtml(toca.nota || "Descanso o cardio opcional")}</span>
-      <div class="programa-hoy-botones">
-        <button class="boton-primario" data-accion="descanso">Hecho, siguiente</button>
       </div>`;
   } else {
     const rutina = obtenerRutina(toca.routineId);
@@ -91,9 +83,6 @@ programaHoyEl.addEventListener("click", async (ev) => {
     case "programa": return abrirVistaPrograma();
     case "ver": return toca && abrirDetalle(toca.routineId);
     case "empezar": return toca && empezarDiaPrograma(toca);
-    case "descanso":
-      if (toca) marcarDiaPrograma(toca.semana, toca.dia);
-      return pintarProgramaHoy();
     case "reiniciar": return pedirReiniciarPrograma();
   }
 });
@@ -149,7 +138,7 @@ function pintarVistaPrograma() {
   document.getElementById("programa-avance").textContent =
     `${av.entrenosHechos} de ${av.entrenosTotal} entrenos · ${p.semanas.length} semanas`;
   document.getElementById("programa-barra-relleno").style.width =
-    (av.total ? Math.round((av.hechos / av.total) * 100) : 0) + "%";
+    (av.entrenosTotal ? Math.round((av.entrenosHechos / av.entrenosTotal) * 100) : 0) + "%";
 
   programaSemanasEl.innerHTML = p.semanas.map((s) => `
     <div class="programa-semana">
@@ -165,6 +154,10 @@ function pintarVistaPrograma() {
         const clases = ["programa-dia", d.routineId ? "es-entreno" : "es-descanso",
           hecho ? "hecho" : "", esHoy ? "hoy" : ""].join(" ");
         const etiqueta = d.routineId ? nombreCortoRutina(rutina) : "—";
+        if (!d.routineId) {
+          // descanso: solo guía, no se marca
+          return `<div class="${clases}" title="${escaparHtml(d.nota || "Descanso")}"><small>D${d.dia}</small><b>—</b></div>`;
+        }
         return `<button class="${clases}" data-clave="${clave}"
             ${rutina ? `data-division="${escaparHtml(rutina.division)}"` : ""}
             aria-label="${textoDia({ semana: s.semana, dia: d.dia })}: ${escaparHtml(rutina ? rutina.nombre : "descanso")}${hecho ? ", hecho" : ""}">

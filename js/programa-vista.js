@@ -140,11 +140,22 @@ function pintarVistaPrograma() {
   document.getElementById("programa-barra-relleno").style.width =
     (av.entrenosTotal ? Math.round((av.entrenosHechos / av.entrenosTotal) * 100) : 0) + "%";
 
-  programaSemanasEl.innerHTML = p.semanas.map((s) => `
-    <div class="programa-semana">
+  programaSemanasEl.innerHTML = p.semanas.map((s) => {
+    // Cómo va esta semana: la actual (donde está lo que toca) se ilumina,
+    // las terminadas se apagan un poco
+    const entrenos = s.dias.filter((d) => d.routineId);
+    const hechos = entrenos.filter((d) => p.hechos[claveDia(s.semana, d.dia)]).length;
+    const actual = !!toca && toca.semana === s.semana;
+    const completa = entrenos.length > 0 && hechos === entrenos.length;
+    const estado = actual ? " semana-actual" : completa ? " semana-completa" : "";
+    return `
+    <div class="programa-semana${estado}">
       <div class="programa-semana-cab">
-        <span>Semana ${s.semana}</span>
-        ${s.nivel ? `<span class="programa-nivel">★ Nivel ${s.nivel}</span>` : ""}
+        <span>Semana ${s.semana}${actual ? ' <span class="semana-aqui">Vas aquí</span>' : ""}</span>
+        <span class="programa-semana-info">
+          ${s.nivel ? `<span class="programa-nivel">★ Nivel ${s.nivel}</span>` : ""}
+          <span class="semana-cuenta">${completa ? "✓ " : ""}${hechos}/${entrenos.length}</span>
+        </span>
       </div>
       <div class="programa-dias">${s.dias.map((d) => {
         const clave = claveDia(s.semana, d.dia);
@@ -163,7 +174,8 @@ function pintarVistaPrograma() {
             aria-label="${textoDia({ semana: s.semana, dia: d.dia })}: ${escaparHtml(rutina ? rutina.nombre : "descanso")}${hecho ? ", hecho" : ""}">
           <small>D${d.dia}</small><b>${hecho ? "✓" : escaparHtml(etiqueta)}</b></button>`;
       }).join("")}</div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 
   // que se vea la semana en la que vas
   const hoyEl = programaSemanasEl.querySelector(".programa-dia.hoy");

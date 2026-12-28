@@ -1425,3 +1425,21 @@ prueba("una copia antigua sin programa se sigue importando", () => {
   igual(importarDatos(copia).ok, true);
   igual(DATOS.programa, null);
 });
+
+prueba("el apartado del programa se llama como la fuente si no trae categoría", () => {
+  importarPrograma(_archivoPrograma());
+  DATOS.programa.fuente = "FuertaFit · archivo.pptx";
+  igual(categoriaDelPrograma(), "FuertaFit");
+  DATOS.programa.categoria = "Mi plan";
+  igual(categoriaDelPrograma(), "Mi plan");
+  DATOS.programa.categoria = ""; DATOS.programa.fuente = "";
+  igual(categoriaDelPrograma(), "Plan prueba");
+});
+
+prueba("rutinasDelPrograma va en el orden del calendario y dice cuáles están hechas", () => {
+  importarPrograma(_archivoPrograma());
+  marcarDiaPrograma(1, 1);
+  const l = rutinasDelPrograma();
+  igual(l.map((x) => x.rutina.nombre), ["Pierna 1", "Torso 1", "Pierna 2"]);
+  igual(l.map((x) => [x.semana, x.dia, x.hecho]), [[1, 1, true], [1, 3, false], [2, 1, false]]);
+});

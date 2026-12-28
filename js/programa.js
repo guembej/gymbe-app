@@ -34,6 +34,32 @@ function diasDelPrograma(programa = programaActivo()) {
   return lista;
 }
 
+// Nombre del apartado en la lista de Rutinas («FuertaFit»). Si el archivo no
+// trae "categoria", sale de la fuente ("FuertaFit · archivo.pptx") o del nombre.
+function categoriaDelPrograma(programa = programaActivo()) {
+  if (!programa) return "";
+  if (programa.categoria) return programa.categoria;
+  const deFuente = (programa.fuente || "").split("·")[0].trim();
+  return deFuente || programa.nombre;
+}
+
+// Las rutinas del programa en el orden del calendario, con el día en que caen:
+// [{ rutina, semana, dia, hecho }]. Una rutina que sale dos veces, solo la primera.
+function rutinasDelPrograma() {
+  const p = programaActivo();
+  if (!p) return [];
+  const vistas = new Set();
+  const lista = [];
+  diasDelPrograma(p).forEach((d) => {
+    if (!d.routineId || vistas.has(d.routineId)) return;
+    const rutina = obtenerRutina(d.routineId);
+    if (!rutina) return;
+    vistas.add(d.routineId);
+    lista.push({ rutina, semana: d.semana, dia: d.dia, hecho: !!p.hechos[d.clave] });
+  });
+  return lista;
+}
+
 function diaHecho(semana, dia) {
   const p = programaActivo();
   return !!(p && p.hechos[claveDia(semana, dia)]);
@@ -215,6 +241,7 @@ function importarPrograma(texto) {
     id: programaId,
     nombre: obj.programa.nombre.trim(),
     fuente: obj.programa.fuente || "",
+    categoria: typeof obj.programa.categoria === "string" ? obj.programa.categoria.trim() : "",
     semanas: obj.semanas.map((s, i) => ({
       semana: Number(s.semana) || i + 1,
       nivel: s.nivel || null,

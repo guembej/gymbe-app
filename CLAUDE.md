@@ -394,8 +394,10 @@ Un plan de varias semanas (el primero: «Ganar músculo» de FuertaFit, 12 seman
 - **Qué toca = el primer día sin hacer, en orden.** No se mira el calendario: si
   te saltas un día, el plan no se descuadra. Desde la vista del programa se puede
   marcar/desmarcar cualquier día (para ponerse al día o deshacer).
-- Las rutinas del programa llevan `programaId` y **no salen en la lista de
-  Rutinas** (serían 44): se llega desde «Hoy te toca» o «Ver programa». Se pueden
+- Las rutinas del programa llevan `programaId` y no se mezclan con las tuyas:
+  van en un **apartado plegable** de la lista de Rutinas con el nombre de la
+  categoría (`categoriaDelPrograma()`: «FuertaFit»), en el orden del calendario
+  y con las hechas marcadas. Plegado por defecto: son 44. Se pueden
   editar como cualquier otra (para poner pesos y descansos, que el plan no trae:
   se cargan con 90 s).
 - Al terminar un entreno se marca el día si se empezó desde el programa

@@ -1170,3 +1170,13 @@ body:has(.barra-entreno:not(.oculta)) #contenido {
 .dia-titulo { font-size: var(--t-l); margin-bottom: var(--e-2); }
 .dia-texto { margin-bottom: var(--e-4); }
 .dia-botones { display: flex; flex-direction: column; gap: var(--e-2); }
+
+/* Apartado plegable de las rutinas del programa («FuertaFit») */
+.apartado-programa { list-style: none; }
+.apartado-programa summary { list-style: none; cursor: pointer; }
+.apartado-programa summary::-webkit-details-marker { display: none; }
+.apartado-programa-cab { border-left: 3px solid var(--acento); }
+.apartado-chevron { transition: transform var(--transicion); font-size: var(--t-l); color: var(--texto-suave); }
+.apartado-programa details[open] .apartado-chevron { transform: rotate(90deg); }
+.apartado-programa-lista { margin: var(--e-2) 0 var(--e-2) var(--e-3); }
+.rutina-hecha .tarjeta-titulo { color: var(--texto-suave); }

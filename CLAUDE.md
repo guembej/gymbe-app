@@ -396,8 +396,9 @@ Un plan de varias semanas (el primero: «Ganar músculo» de FuertaFit, 12 seman
   donde lo dejaste. **Los descansos del plan no se marcan ni bloquean**: salen en
   «Ver programa» como guía (no pulsables). Decisión de Javier: quiere que al
   terminar un entreno salga el siguiente sin pasos de por medio.
-- Al terminar un entreno que contaba para el programa, el aviso dice
-  «Lo siguiente: …» con **Empezar / Más tarde**.
+- Al terminar un entreno (v1.18.2+) **no sale ningún aviso**: vuelve directo al
+  menú principal, arriba, donde «Hoy te toca» ya enseña el siguiente. Decisión
+  de Javier. Solo se felicita al acabar el programa entero.
 - Desde la vista del programa se puede marcar/desmarcar cualquier entreno
   (para ponerse al día o deshacer).
 - Las rutinas del programa llevan `programaId` y no se mezclan con las tuyas:

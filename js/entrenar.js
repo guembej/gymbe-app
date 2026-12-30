@@ -390,26 +390,16 @@ document.getElementById("btn-terminar").addEventListener("click", async () => {
   if (!(await confirmar(mensaje, { aceptar: "Terminar" }))) return;
 
   const guardada = terminarSesion();
-  const texto = `Entrenamiento guardado (${guardada.sets.length} ${guardada.sets.length === 1 ? "serie" : "series"}).`;
 
-  // Si contaba para el programa: decir qué viene y dejarlo a un toque
-  if (guardada.programaDia && typeof siguienteDiaPrograma === "function") {
-    const sig = siguienteDiaPrograma();
-    const rutina = sig && obtenerRutina(sig.routineId);
-    volverAListaDesdeEntreno();
-    if (!sig) {
-      await avisar(`${texto}\n\n¡Has terminado «${programaActivo().nombre}»! 🎉`);
-      return;
-    }
-    const ya = await confirmar(
-      `${texto}\n\nLo siguiente: ${rutina ? rutina.nombre : "?"} (semana ${sig.semana} · día ${sig.dia}).`,
-      { aceptar: "Empezar", cancelar: "Más tarde" }
-    );
-    if (ya) empezarDiaPrograma(sig);
-    return;
-  }
-  await avisar(texto);
+  // Al terminar, directo al menú principal (arriba del todo, donde la tarjeta
+  // «Hoy te toca» ya enseña el siguiente entreno). Sin avisos de por medio:
+  // decisión de Javier. Solo se felicita al acabar el programa entero.
   volverAListaDesdeEntreno();
+  window.scrollTo(0, 0);
+  if (guardada.programaDia && typeof siguienteDiaPrograma === "function" &&
+      programaActivo() && !siguienteDiaPrograma()) {
+    await avisar(`¡Has terminado «${programaActivo().nombre}»! 🎉`);
+  }
 });
 
 // ---- Arranque ----

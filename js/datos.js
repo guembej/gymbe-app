@@ -58,7 +58,8 @@ function datosVacios() {
       sonido: true,            // pitido al terminar el descanso
       volumenAviso: "alto",    // "bajo" | "medio" | "alto"
       vibracion: true,         // vibración al terminar el descanso
-      registroSimple: false,   // en Entrenar, una sola fila por ejercicio (la mejor serie)
+      registroSimple: true,    // en Entrenar, una sola fila por ejercicio (la mejor serie)
+      registroSimpleV2: true,  // ya se aplicó «registro simple por defecto» (v1.18.4)
       grupoPorDefecto: "Otro", // grupo preseleccionado al crear un ejercicio al vuelo
     },
     temporizador: {       // última configuración del temporizador de series
@@ -81,6 +82,19 @@ let DATOS = cargar();
 if (typeof document !== "undefined") aplicarTema();
 
 // Lee la libretita del navegador
+// Ajustes de prefs que se aplican UNA vez a datos de versiones anteriores.
+// v1.18.4: «registro simple» pasa a venir activado (lo pidió Javier). Se
+// enciende una sola vez; si después lo apaga en Ajustes, se respeta.
+// Ojo: se mira la marca en las prefs GUARDADAS, antes de mezclar los valores
+// por defecto (que ya la traen puesta).
+function _prefsCompletas(guardadas) {
+  const viejas = guardadas || {};
+  const prefs = Object.assign(datosVacios().prefs, viejas);
+  if (!viejas.registroSimpleV2) prefs.registroSimple = true;
+  prefs.registroSimpleV2 = true;
+  return prefs;
+}
+
 function cargar() {
   try {
     const texto = localStorage.getItem(CLAVE_ALMACEN);
@@ -89,7 +103,7 @@ function cargar() {
     // aunque el guardado sea de una versión antigua.
     const cargado = Object.assign(datosVacios(), JSON.parse(texto));
     // objetos anidados: mezclamos para no perder claves nuevas
-    cargado.prefs = Object.assign(datosVacios().prefs, cargado.prefs || {});
+    cargado.prefs = _prefsCompletas(cargado.prefs);
     cargado.temporizador = Object.assign(datosVacios().temporizador, cargado.temporizador || {});
     return cargado;
   } catch (e) {
@@ -242,7 +256,7 @@ function importarDatos(texto) {
   CLAVES_EXPORTABLES.forEach((clave) => {
     if (obj[clave] !== undefined) nuevos[clave] = obj[clave];
   });
-  nuevos.prefs = Object.assign(datosVacios().prefs, nuevos.prefs || {});
+  nuevos.prefs = _prefsCompletas(nuevos.prefs);
   nuevos.temporizador = Object.assign(datosVacios().temporizador, nuevos.temporizador || {});
 
   DATOS = nuevos;

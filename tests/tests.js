@@ -4,7 +4,13 @@
 // ==========================================================
 
 // Empezar cada prueba con los datos a cero
-antesDeCada(_reiniciarDatos);
+// Cada prueba parte de una app recién instalada, pero con «registro simple»
+// apagado: casi todas las pruebas de Entrenar cuentan filas por serie. Las de
+// registro simple lo encienden (o miran el valor por defecto) ellas mismas.
+antesDeCada(() => {
+  _reiniciarDatos();
+  DATOS.prefs.registroSimple = false;
+});
 
 // ---- Ejercicios ----
 
@@ -216,7 +222,7 @@ prueba("cargar rellena las opciones y el temporizador que falten en datos antigu
   igual(DATOS.ejercicios.length, 1);
   // lo que faltaba se rellena con el valor por defecto
   igual(DATOS.prefs.grupoPorDefecto, "Otro");
-  igual(DATOS.prefs.registroSimple, false);
+  igual(DATOS.prefs.registroSimple, true, "registro simple viene activado");
   igual(DATOS.prefs.vibracion, true);
   igual(DATOS.temporizador.prepSeg, 5);
   igual(DATOS.temporizador.descansoSeg, 90);
@@ -1104,9 +1110,22 @@ prueba("registroSimple desactivado: una fila por serie del objetivo", () => {
   const e = crearEjercicio({ nombre: "Press banca", grupo: "Pecho" });
   const r = crearRutina({ nombre: "Push", division: "Push" });
   añadirItemRutina(r.id, { exerciseId: e.id, series: 4, reps: "8-10", peso: 60 });
-  igual(obtenerPref("registroSimple"), false);
+  guardarPref("registroSimple", false);
   empezarSesion(r.id);
   igual(sesionActiva().ejercicios[0].filas.length, 4);
+});
+
+prueba("registroSimple viene activado por defecto", () => {
+  igual(datosVacios().prefs.registroSimple, true);
+});
+
+prueba("registroSimple: datos viejos con él apagado se encienden UNA vez; luego manda Ajustes", () => {
+  localStorage.setItem(window.GYM_CLAVE_ALMACEN, JSON.stringify({ prefs: { registroSimple: false } }));
+  DATOS = cargar();
+  igual(DATOS.prefs.registroSimple, true, "se enciende al actualizar");
+  guardarPref("registroSimple", false); // él lo apaga a mano
+  DATOS = cargar();
+  igual(DATOS.prefs.registroSimple, false, "y su elección se respeta");
 });
 
 prueba("registroSimple activado: una sola fila por ejercicio, sea cual sea el objetivo", () => {

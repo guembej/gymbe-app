@@ -59,6 +59,12 @@ que el control y la fila entera (52px) es el área táctil.
   si se renombra uno al retocar el maquetado, la preferencia deja de guardarse
   sin dar ningún error.
 
+## Registro simple por defecto (v1.18.4+)
+`prefs.registroSimple` viene a `true` (una fila por ejercicio en Entrenar):
+decisión de Javier. `_prefsCompletas()` en `datos.js` lo enciende **una sola vez**
+en datos y copias de versiones anteriores (marca `registroSimpleV2`); si luego
+lo apaga en Ajustes, se respeta.
+
 ## Avisos del temporizador (v1.9.0+)
 `avisosDelTramo()` en `temporizador.js` devuelve `{freq, enSeg, dur, vol}`:
 un tic flojo (1320 Hz) por segundo en los **últimos 5**, y de remate según lo que

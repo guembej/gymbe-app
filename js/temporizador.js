@@ -51,9 +51,19 @@ const SEG_CUENTA = 5;
 // mirar el móvil; un pitido más fuerte, no.
 const REMATE = [880, 1175, 1568];
 
+// Empieza una SERIE (al acabar PREPÁRATE o un descanso): dos notas AGUDAS,
+// las dos por encima de los tics de la cuenta atrás (1320 Hz), y la última
+// larga. Así se distingue a oído de «empieza el descanso», que remata en grave.
+// Lo pidió Javier: en el arranque de la serie no se enteraba.
+const SALIDA = [1760, 2093];
+
 // Avisos de sonido de un tramo, como offsets (segundos) desde ahora.
 //  - cuenta atrás: un tic flojo por segundo en los últimos 5
-//  - al acabar: dos notas si viene otro tramo, las tres si se acabó el entreno
+//  - al acabar, según lo que viene (siguienteFase):
+//      "serie"    -> SALIDA, dos notas agudas (¡a trabajar!)
+//      "descanso" -> dos primeras notas del REMATE (más graves)
+//      nada       -> el REMATE entero, tres notas: se acabó el entreno
+//    (true se toma como "descanso" y false como fin, por compatibilidad)
 //
 // Se programan por adelantado con Web Audio, que cumple la cita aunque el móvil
 // esté bloqueado y la app dormida. Por eso NO se usa la voz del sistema para la
@@ -62,16 +72,20 @@ const REMATE = [880, 1175, 1568];
 //
 // "vol" es relativo (0-1) y lo escala el volumen elegido en Ajustes: los tics
 // van flojos para que el remate destaque de verdad.
-function avisosDelTramo(finEnSeg, hayOtroTramo) {
+function avisosDelTramo(finEnSeg, siguienteFase) {
+  if (siguienteFase === true) siguienteFase = "descanso";
   const avisos = [];
   for (let k = SEG_CUENTA; k >= 1; k--) {
     if (finEnSeg - k > 0.05) avisos.push({ freq: 1320, enSeg: finEnSeg - k, vol: 0.35, dur: 0.07 });
   }
   if (finEnSeg > 0.05) {
-    const notas = hayOtroTramo ? REMATE.slice(0, 2) : REMATE;
+    const notas = siguienteFase === "serie" ? SALIDA
+      : siguienteFase ? REMATE.slice(0, 2)
+      : REMATE;
+    const larga = siguienteFase === "serie" ? 0.5 : 0.35;
     notas.forEach((freq, i) => {
       const ultima = i === notas.length - 1;
-      avisos.push({ freq, enSeg: finEnSeg + i * 0.16, vol: 1, dur: ultima ? 0.35 : 0.14 });
+      avisos.push({ freq, enSeg: finEnSeg + i * 0.16, vol: 1, dur: ultima ? larga : 0.14 });
     });
   }
   return avisos;

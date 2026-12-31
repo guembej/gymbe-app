@@ -462,8 +462,23 @@ prueba("avisosDelTramo: cuenta atrás de 5 tics y remate de 2 notas si viene otr
   igual(remate.map((x) => x.freq), [880, 1175], "dos notas subiendo");
 });
 
+prueba("avisosDelTramo: si lo que empieza es una SERIE, remata con dos notas agudas", () => {
+  const a = avisosDelTramo(90, "serie");
+  const tics = a.filter((x) => x.enSeg < 90);
+  igual(tics.length, 5, "la misma cuenta atrás");
+  const remate = a.filter((x) => x.enSeg >= 90);
+  igual(remate.map((x) => x.freq), [1760, 2093]);
+  remate.forEach((n) => esVerdad(n.freq > 1320, "más agudo que los tics"));
+  esVerdad(remate[1].dur > remate[0].dur, "la última nota dura más");
+});
+
+prueba("avisosDelTramo: si lo que empieza es un DESCANSO, el remate grave de siempre", () => {
+  const remate = avisosDelTramo(60, "descanso").filter((x) => x.enSeg >= 60);
+  igual(remate.map((x) => x.freq), [880, 1175]);
+});
+
 prueba("avisosDelTramo: el remate son tres notas subiendo si se acabó el entreno", () => {
-  const remate = avisosDelTramo(30, false).filter((x) => x.enSeg >= 30);
+  const remate = avisosDelTramo(30, null).filter((x) => x.enSeg >= 30);
   igual(remate.map((x) => x.freq), [880, 1175, 1568]);
   esVerdad(remate[2].dur > remate[0].dur, "la última nota dura más");
 });

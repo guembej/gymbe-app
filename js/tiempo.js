@@ -96,22 +96,23 @@ function reprogramarAvisos() {
   if (!obtenerPref("sonido") || !temp.corriendo) return;
   if (!_ctxAudio()) return;
   const finEnSeg = (temp.finMs - Date.now()) / 1000;
-  const hayOtro = temp.indice + 1 < temp.segmentos.length;
+  const siguiente = temp.segmentos[temp.indice + 1];
   const factor = factorVolumen(obtenerPref("volumenAviso"));
-  avisosDelTramo(finEnSeg, hayOtro).forEach((a) => {
+  avisosDelTramo(finEnSeg, siguiente ? siguiente.fase : null).forEach((a) => {
     _programarTono(a.freq, a.enSeg, a.dur, a.vol * 0.8 * factor);
   });
 }
 
-// Muestra del aviso para Ajustes: el remate, al volumen elegido.
+// Muestra del aviso para Ajustes, al volumen elegido: primero «empieza la
+// serie» (agudo) y, tras una pausa, «empieza el descanso» (grave), para oír
+// la diferencia.
 function sonarMuestraAviso() {
   if (!_ctxAudio()) return;
   cancelarAvisos();
   const factor = factorVolumen(obtenerPref("volumenAviso"));
-  REMATE.forEach((freq, i) => {
-    const ultima = i === REMATE.length - 1;
-    _programarTono(freq, i * 0.16, ultima ? 0.35 : 0.14, 0.8 * factor);
-  });
+  [...avisosDelTramo(0.06, "serie"), ...avisosDelTramo(1.3, "descanso")]
+    .filter((a) => a.vol === 1)
+    .forEach((a) => _programarTono(a.freq, a.enSeg, a.dur, 0.8 * factor));
 }
 
 function vibrar(patron) {

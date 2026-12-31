@@ -61,8 +61,11 @@ que el control y la fila entera (52px) es el área táctil.
 
 ## Avisos del temporizador (v1.9.0+)
 `avisosDelTramo()` en `temporizador.js` devuelve `{freq, enSeg, dur, vol}`:
-un tic flojo por segundo en los **últimos 5**, y de remate **notas subiendo**
-(dos si viene otro tramo, las tres 880/1175/1568 si se acabó el entreno).
+un tic flojo (1320 Hz) por segundo en los **últimos 5**, y de remate según lo que
+viene (`siguienteFase`): **empieza serie** → `SALIDA` 1760/2093, agudo y la
+última larga (v1.18.3, Javier no oía el arranque); **empieza descanso** →
+880/1175; **fin del entreno** → 880/1175/1568. La muestra de Ajustes toca
+serie y luego descanso.
 - La onda es **cuadrada** con un paso bajo, no senoidal: una senoidal es un tono
   puro sin armónicos, la forma de onda que menos se oye, y en un gimnasio con
   música se perdía entera.
